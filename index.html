@@ -29,6 +29,8 @@
   .guide summary::-webkit-details-marker{display:none}
   .guide summary:after{content:'펼치기';font-weight:400;color:var(--sub);font-size:13px}
   .guide[open] summary:after{content:'접기'}
+  .guideimg{display:block;margin:0 14px 10px}
+  .guideimg img{width:100%;border-radius:8px;border:1px solid var(--line);display:block}
   .guide ul{margin:0;padding:0 14px 14px 30px;line-height:1.8;font-size:14px}
   .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px}
   .slot{aspect-ratio:1;border-radius:12px;overflow:hidden;position:relative;background:var(--bg)}
@@ -56,6 +58,38 @@
   .bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
   .help{font-size:13px;color:var(--sub);text-align:center;margin-top:14px;line-height:1.6}
   .help a{color:var(--sub)}
+  .kind{border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+  .kind.done{border-color:#b7e0c1;background:#fbfefc}
+  .kind h3{margin:0;font-size:16px;display:flex;align-items:center;gap:6px}
+  .kind .tag{font-size:11px;font-weight:700;border-radius:6px;padding:2px 6px;background:var(--bad-soft);color:var(--bad)}
+  .kind.done .tag{background:var(--good-soft);color:var(--good)}
+  .kind .tag.opt{background:var(--bg);color:var(--sub)}
+  .kind p.note{color:var(--bad);font-size:12px;margin-top:-6px}
+  .perk img{width:100%;border-radius:10px;display:block;margin:10px 0;border:1px solid #dfe4fb;background:#fff}
+  .perk .btns{display:flex;gap:8px;margin-top:10px}
+  .perk .btns a{flex:1;text-align:center;background:#fff;border:1px solid #cfd7f7;border-radius:10px;padding:10px 4px;font-size:13px;text-decoration:none}
+  .perk.warn{background:#fff8e6}
+  .perk.warn .btns a{border-color:#f1d9a0;color:#8a5a00}
+  .perk p{margin:0 0 6px}
+  .kind p{margin:4px 0 10px;font-size:13px;color:var(--sub);line-height:1.5}
+  .row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .ex{position:relative}
+  .ex:after{content:'예시';position:absolute;left:5px;top:5px;background:rgba(0,0,0,.6);color:#fff;font-size:11px;font-weight:700;border-radius:5px;padding:1px 6px}
+  .ex img{opacity:.9}
+  label.add{aspect-ratio:1;border-radius:12px;border:1.5px dashed #c8ccd4;background:#fafbfc;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#7d838d;font-size:13px;cursor:pointer;gap:2px}
+  label.add b{font-size:22px;font-weight:400;line-height:1}
+  label.add input{display:none}
+  .check{border:1px solid var(--line);border-radius:14px;padding:14px;margin:0 0 12px;text-align:left;width:100%}
+  .check h2{font-size:16px;margin:0 0 4px}
+  .check > p{margin:0 0 10px;font-size:13px;color:var(--sub)}
+  .check label{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line);line-height:1.5;font-size:14px;cursor:pointer}
+  .check input{width:20px;height:20px;margin:1px 0 0;accent-color:var(--accent);flex:none}
+  .check small{display:block;color:var(--sub);font-size:12px}
+  .check a{color:var(--accent)}
+  .ready{font-size:13px;font-weight:700;color:var(--good);margin-top:8px}
+  .perk{background:var(--accent-soft);border-radius:14px;padding:14px;margin-bottom:12px;font-size:14px;line-height:1.6;text-align:left;width:100%}
+  .perk b{display:block;margin-bottom:4px}
+  .perk a{color:var(--accent);font-weight:700}
   [hidden]{display:none!important}
 </style>
 </head>
@@ -65,22 +99,18 @@
   <section id="v-upload" hidden style="display:flex;flex-direction:column;flex:1">
     <div class="brand">패스오더</div>
     <h1>홍보물 비치 사진을<br>올려주세요</h1>
-    <p class="lead">사진이 확인되면 도입이 완료되고 고객 주문 접수가 시작돼요.</p>
+    <p class="lead">아래 예시처럼 비치하고, 항목마다 사진을 올려주세요. 사진이 확인되면 고객 주문 접수가 시작돼요.</p>
 
     <div class="store"><span class="ic">🏪</span><div><b id="storeName"></b><span id="storeSub"></span></div></div>
 
     <details class="guide" open>
       <summary>이렇게 찍어주세요</summary>
+      <a href="examples/guide.jpg" target="_blank" rel="noopener" class="guideimg"><img src="examples/guide.jpg" alt="필수 인증 사진 안내: 대배너, 쿠폰함과 안내카드, A2와 A4 포스터" onerror="this.parentNode.remove()"></a>
       <ul id="guideList"></ul>
     </details>
 
-    <div class="grid" id="grid"></div>
+    <div id="kinds"></div>
     <div class="count" id="count"></div>
-
-    <div class="pick">
-      <label>📷 카메라로 찍기<input type="file" accept="image/*" capture="environment" id="inCam"></label>
-      <label>🖼️ 앨범에서 선택<input type="file" accept="image/*" multiple id="inAlbum"></label>
-    </div>
 
     <div class="spacer"></div>
     <button class="btn" id="submit" disabled>사진 제출하기</button>
@@ -97,11 +127,39 @@
 
   <!-- 3. 완료 -->
   <section id="v-done" hidden style="display:flex;flex-direction:column;flex:1">
-    <div class="center">
-      <div class="big">🎉</div>
-      <div class="msg good" style="text-align:left;width:100%"><b>제출이 완료됐어요</b><span id="doneText">담당자가 사진을 확인한 뒤 매장 주문 접수를 열어드릴게요. 확인이 끝나면 알림톡으로 알려드려요.</span></div>
+    <div class="big" style="text-align:center;margin-top:8px">🎉</div>
+    <div class="msg good"><b id="doneTitle">제출이 완료됐어요</b><span id="doneText">담당자가 사진을 확인하면 고객 주문 접수가 시작돼요. 다시 찍어야 할 때만 채널톡으로 연락드릴게요.</span></div>
+
+    <div class="check" id="checklist">
+      <h2>✅ 주문 받기 전에 확인해 주세요</h2>
+      <p>하나씩 확인하고 체크해 주세요.</p>
+      <label><input type="checkbox"><span>패스오더 프로그램이 <b>'영업중'</b> 상태인가요?</span></label>
+      <label><input type="checkbox"><span>쿠폰함과 안내카드를 카운터·픽업대 근처에 두셨나요?</span></label>
+      <label><input type="checkbox"><span>매장 직원분들 모두 <b>직원용 튜토리얼</b>을 마치셨나요?<small>아직이라면 아래 '잠깐!'을 확인해 주세요.</small></span></label>
+      <div class="ready" id="ready" hidden>모두 확인했어요. 주문 받을 준비 완료! 👍</div>
     </div>
-    <button class="btn ghost" id="more">사진 더 보내기</button>
+
+    <div class="perk">
+      <b>♥ 900만 커피 소비자가 선택한 패스오더, 가맹점에게만 드리는 혜택</b>
+      <p>현장 적립 솔루션 무료 제공! 현장 방문·재방문 고객 데이터로 단골을 만들고, 첫 현장 적립 고객에게는 1,500원 쿠폰까지 지원해 드려요.</p>
+      <a href="examples/perk.jpg" target="_blank" rel="noopener"><img src="examples/perk.jpg" alt="패스오더 현장적립 안내" onerror="this.parentNode.remove()"></a>
+      <p style="font-size:13px">📘 현장 적립을 함께 신청하신 매장이라면 사용 방법을 확인해 주세요.</p>
+      <div class="btns">
+        <a href="https://passorder-special.oopy.io/offline_guide" target="_blank" rel="noopener">사용 가이드 보기</a>
+        <a href="https://drive.google.com/file/d/1xbx_ltpl2Iq-jTebLJ1X0mbaYhMWgb3J/view" target="_blank" rel="noopener">▶ 영상 보기</a>
+      </div>
+    </div>
+
+    <div class="perk warn">
+      <b>⚠️ 잠깐! 직원용 튜토리얼은 진행하셨나요?</b>
+      <p>직원분들이 주요 기능을 모르면 손님 응대가 어려울 수 있어, 매장 내 모든 직원의 학습이 필요해요.</p>
+      <p>점주용 프로그램 오른쪽 위 「📙 튜토리얼(사용방법)」에서 직원 정보를 등록하면, 직원분께 학습 안내가 알림톡으로 가요.</p>
+      <div class="btns"><a href="https://passorder.kr/template/tutorial_guide" target="_blank" rel="noopener">📖 튜토리얼 가이드(사장님용) 보기</a></div>
+      <p style="font-size:12px;color:var(--sub);margin:8px 0 0">＊이미 진행하셨다면 넘어가셔도 괜찮아요.</p>
+    </div>
+
+    <button class="btn ghost" id="more">사진 다시 보내기</button>
+    <div class="help">궁금한 점은 <a href="http://wlj3v.channel.io" target="_blank" rel="noopener">파트너지원팀 1:1 문의</a></div>
   </section>
 
   <!-- 4. 이미 제출함 -->
@@ -110,6 +168,7 @@
       <div class="big">✅</div>
       <div class="msg good" style="text-align:left;width:100%"><b>이미 사진을 보내주셨어요</b><span id="alreadyText"></span></div>
     </div>
+    <button class="btn" id="toCheck">주문 받기 전 확인할 내용 보기</button>
     <button class="btn ghost" id="again">사진 다시 보내기</button>
   </section>
 
@@ -129,8 +188,15 @@
 const CONFIG = {
   // Apps Script 웹 앱 URL (배포 후 받은 .../exec 주소)
   ENDPOINT: 'https://script.google.com/macros/s/AKfycbzmboLXhPhsOa3rEj-ZbNVb2LbjTZu-nJbruSNZdSnFanNE_MOay_SH0hF1YIjvQcxE/exec',
-  MIN_PHOTOS: 3,         // 최소 사진 수
-  MAX_PHOTOS: 10,        // 최대 사진 수
+  MAX_PHOTOS: 10,        // 전체 최대 사진 수
+  // 사진 항목: min = 꼭 올려야 하는 장수, example = 예시 사진 파일 (저장소 examples 폴더에 올리면 표시됨)
+  KINDS: [
+    { key: 'coupon', title: '쿠폰함 & 안내카드', desc: '카운터·픽업대 근처에 비치하고 찍어주세요', min: 1, max: 3, example: 'examples/coupon.jpg',
+      note: '*쿠폰함은 파손되기 쉬우니 조심히 개봉해 주세요. 파손 시에는 꼭 파트너지원팀으로 알려주세요!' },
+    { key: 'poster', title: 'A2 & A4 포스터', desc: '출입문 유리창이나 픽업대 근처에 붙이고, A2·A4 포스터를 각각 찍어주세요', min: 2, max: 3, example: 'examples/poster.jpg' },
+    { key: 'banner', title: '대배너', desc: '바깥 출입문 근처에 세우고 찍어주세요 (대배너를 받으신 매장만)', min: 0, max: 2, example: 'examples/banner.jpg',
+      note: '※ 대배너는 선택 여부에 따라 발송되어, 택배 구성품에 포함되어 있지 않을 수 있습니다.' }
+  ],
   MAX_SIDE: 1600,        // 업로드 전 긴 변 기준 축소 크기(px)
   JPEG_QUALITY: 0.82,
   // 촬영 가이드 문구 (웰컴킷 사진인증 가이드 내용으로 교체)
@@ -138,7 +204,8 @@ const CONFIG = {
     '홍보물이 실제로 놓인 위치에서 찍어주세요',
     '홍보물이 잘 보이게 가까이 찍어주세요',
     '받으신 홍보물을 각각 다른 곳에 비치해 주세요 (한 곳에 하나만 두면 반려돼요)',
-    '비치한 곳마다 한 장씩, 최소 3장을 올려주세요 (같은 홍보물을 여러 장 찍으면 안 돼요)',
+    '같은 홍보물을 여러 장 찍으면 안 돼요. 항목마다 해당 홍보물을 찍어주세요',
+    '※ 대배너는 선택 여부에 따라 발송되어, 택배 구성품에 포함되어 있지 않을 수 있습니다.',
     '화면 캡처나 시안 이미지는 인정되지 않아요'
   ]
 };
@@ -148,31 +215,50 @@ const $ = id => document.getElementById(id);
 const q = new URLSearchParams(location.search);
 const storeId = (q.get('s') || '').trim();
 const storeName = (q.get('n') || '').trim();
-let photos = []; // {dataUrl}
+const photos = {}; CONFIG.KINDS.forEach(k => photos[k.key] = []); // 항목별 사진 dataUrl
+const total = () => CONFIG.KINDS.reduce((n, k) => n + photos[k.key].length, 0);
 
 function show(v){ ['upload','sending','done','already','error'].forEach(k => $('v-'+k).hidden = k !== v); }
 
 function fail(title, text){ $('errTitle').textContent = title; $('errText').textContent = text; show('error'); }
 
 function render(){
-  const g = $('grid'); g.innerHTML = '';
-  const slots = Math.max(CONFIG.MIN_PHOTOS, Math.min(photos.length + 1, CONFIG.MAX_PHOTOS));
-  for (let i = 0; i < slots; i++){
-    const d = document.createElement('div');
-    if (i < photos.length){
-      d.className = 'slot';
-      const img = new Image(); img.src = photos[i].dataUrl; img.alt = '사진 ' + (i + 1);
+  const box = $('kinds'); box.innerHTML = '';
+  const full = total() >= CONFIG.MAX_PHOTOS;
+  CONFIG.KINDS.forEach(k => {
+    const list = photos[k.key], done = k.min ? list.length >= k.min : list.length > 0;
+    const card = document.createElement('div'); card.className = 'kind' + (done ? ' done' : '');
+    const tag = k.min ? (done ? '완료' : '필수') : (list.length ? '완료' : '선택');
+    card.innerHTML = `<h3>${k.title}<span class="tag${k.min ? '' : ' opt'}">${tag}</span></h3><p>${k.desc}</p>` +
+      (k.note ? `<p class="note">${k.note}</p>` : '');
+    const row = document.createElement('div'); row.className = 'row';
+    if (k.example){ // 예시 사진 (파일이 없으면 자동으로 숨김)
+      const ex = document.createElement('div'); ex.className = 'slot ex';
+      const img = new Image(); img.src = k.example; img.alt = k.title + ' 예시';
+      img.onerror = () => ex.remove();
+      const a = document.createElement('a'); a.href = k.example; a.target = '_blank'; a.rel = 'noopener'; a.append(img); // 누르면 크게 보기
+      ex.append(a); row.append(ex);
+    }
+    list.forEach((url, i) => {
+      const d = document.createElement('div'); d.className = 'slot';
+      const img = new Image(); img.src = url; img.alt = k.title + ' 사진 ' + (i + 1);
       const x = document.createElement('button'); x.type = 'button'; x.textContent = '✕'; x.setAttribute('aria-label','사진 삭제');
-      x.onclick = () => { photos.splice(i, 1); render(); };
-      d.append(img, x);
-    } else { d.className = 'slot empty'; d.textContent = (i + 1) + '번째'; }
-    g.append(d);
-  }
-  const ok = photos.length >= CONFIG.MIN_PHOTOS;
-  $('count').className = 'count' + (ok ? ' ok' : '');
-  $('count').textContent = ok ? `${photos.length}장 · 제출할 수 있어요` : `${photos.length}/${CONFIG.MIN_PHOTOS}장 · 최소 ${CONFIG.MIN_PHOTOS}장이 필요해요`;
-  $('submit').disabled = !ok;
-  document.querySelectorAll('.pick label').forEach(l => l.style.opacity = photos.length >= CONFIG.MAX_PHOTOS ? .4 : 1);
+      x.onclick = () => { list.splice(i, 1); render(); };
+      d.append(img, x); row.append(d);
+    });
+    if (list.length < k.max && !full){
+      const add = document.createElement('label'); add.className = 'add';
+      add.innerHTML = '<b>＋</b>사진 추가';
+      const inp = document.createElement('input'); inp.type = 'file'; inp.accept = 'image/*'; inp.multiple = true;
+      inp.onchange = e => { addFiles(k, e.target.files); e.target.value = ''; };
+      add.append(inp); row.append(add);
+    }
+    card.append(row); box.append(card);
+  });
+  const missing = CONFIG.KINDS.filter(k => photos[k.key].length < k.min).map(k => k.title);
+  $('count').className = 'count' + (missing.length ? '' : ' ok');
+  $('count').textContent = missing.length ? `아직 필요한 사진: ${missing.join(', ')}` : `${total()}장 · 제출할 수 있어요`;
+  $('submit').disabled = missing.length > 0;
 }
 
 // 사진을 축소해서 JPEG로 변환 (용량 줄이기)
@@ -193,15 +279,14 @@ function shrink(file){
   });
 }
 
-async function addFiles(list){
-  const files = [...list].filter(f => f.type.startsWith('image/')).slice(0, CONFIG.MAX_PHOTOS - photos.length);
+async function addFiles(kind, list){
+  const room = Math.min(kind.max - photos[kind.key].length, CONFIG.MAX_PHOTOS - total());
+  const files = [...list].filter(f => f.type.startsWith('image/')).slice(0, Math.max(0, room));
   for (const f of files){
-    try { photos.push({ dataUrl: await shrink(f) }); } catch(e){ /* 읽을 수 없는 파일은 건너뜀 */ }
+    try { photos[kind.key].push(await shrink(f)); } catch(e){ /* 읽을 수 없는 파일은 건너뜀 */ }
   }
   render();
 }
-
-['inCam','inAlbum'].forEach(id => $(id).onchange = e => { addFiles(e.target.files); e.target.value = ''; });
 
 async function submit(){
   show('sending');
@@ -212,13 +297,17 @@ async function submit(){
     const res = await fetch(CONFIG.ENDPOINT, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ action: 'upload', storeId, storeName, photos: photos.map(p => p.dataUrl), ua: navigator.userAgent })
+      body: JSON.stringify({
+        action: 'upload', storeId, storeName, ua: navigator.userAgent,
+        photos: CONFIG.KINDS.flatMap(k => photos[k.key]),
+        labels: CONFIG.KINDS.flatMap(k => photos[k.key].map(() => k.key))
+      })
     });
     const data = await res.json();
     clearInterval(t); prog.style.width = '100%';
     if (!data.ok) throw new Error(data.error || '알 수 없는 오류');
-    photos = [];
-    show('done');
+    CONFIG.KINDS.forEach(k => photos[k.key] = []);
+    show('done'); window.scrollTo(0, 0);
   } catch(e){
     clearInterval(t);
     fail('전송하지 못했어요', '인터넷 연결을 확인하고 다시 시도해 주세요. (' + e.message + ')');
@@ -226,8 +315,16 @@ async function submit(){
 }
 
 $('submit').onclick = submit;
-$('retry').onclick = () => { if (photos.length) submit(); else { render(); show('upload'); } };
-$('more').onclick = $('again').onclick = () => { render(); show('upload'); };
+$('retry').onclick = () => { if (total()) submit(); else { render(); show('upload'); } };
+$('more').onclick = $('again').onclick = () => { render(); show('upload'); window.scrollTo(0, 0); };
+$('toCheck').onclick = () => {
+  $('doneTitle').textContent = '사진은 이미 받았어요';
+  show('done'); window.scrollTo(0, 0);
+};
+// 체크리스트: 모두 체크하면 '준비 완료' 표시
+document.querySelectorAll('#checklist input').forEach(c => c.onchange = () => {
+  $('ready').hidden = ![...document.querySelectorAll('#checklist input')].every(x => x.checked);
+});
 
 async function init(){
   $('guideList').innerHTML = CONFIG.GUIDE.map(g => `<li>${g.replace(/</g,'&lt;')}</li>`).join('');
@@ -248,8 +345,8 @@ async function init(){
       $('storeSub').textContent = '우리 매장이 맞는지 확인해 주세요';
     }
     if (data.ok && data.submitted){
-      $('alreadyText').textContent = `${data.lastSubmittedAt}에 ${data.lastCount}장을 받았어요. 확인이 끝나면 알림톡으로 알려드려요.`;
-      if (!photos.length) show('already');
+      $('alreadyText').textContent = `${data.lastSubmittedAt}에 ${data.lastCount}장을 받았어요. 다시 찍어야 할 때만 채널톡으로 연락드릴게요.`;
+      if (!total()) show('already');
     }
   } catch(e){}
 }
