@@ -194,8 +194,10 @@ const CONFIG = {
     { key: 'coupon', title: '쿠폰함 & 안내카드', desc: '카운터·픽업대 근처에 비치하고 찍어주세요', min: 1, max: 3, example: 'examples/coupon.jpg',
       note: '*쿠폰함은 파손되기 쉬우니 조심히 개봉해 주세요. 파손 시에는 꼭 파트너지원팀으로 알려주세요!' },
     { key: 'poster', title: 'A2 & A4 포스터', desc: '출입문 유리창이나 픽업대 근처에 붙이고, A2·A4 포스터를 각각 찍어주세요', min: 2, max: 3, example: 'examples/poster.jpg' },
+    { key: 'door', title: '도어스티커', desc: '출입문 유리에 붙이고 찍어주세요', min: 0, max: 2, example: 'examples/door.jpg' },
     { key: 'banner', title: '대배너', desc: '바깥 출입문 근처에 세우고 찍어주세요 (대배너를 받으신 매장만)', min: 0, max: 2, example: 'examples/banner.jpg',
-      note: '※ 대배너는 선택 여부에 따라 발송되어, 택배 구성품에 포함되어 있지 않을 수 있습니다.' }
+      note: '※ 대배너는 선택 여부에 따라 발송되어, 택배 구성품에 포함되어 있지 않을 수 있습니다.' },
+    { key: 'etc', title: '그 밖의 홍보물', desc: '위 항목 말고 따로 비치한 홍보물이 있다면 올려주세요', min: 0, max: 3 }
   ],
   MAX_SIDE: 1600,        // 업로드 전 긴 변 기준 축소 크기(px)
   JPEG_QUALITY: 0.82,
